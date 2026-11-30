@@ -309,6 +309,46 @@ function analyzeSetupScript(setupContent: string, startOffset: number): ScriptAn
     }
   }
 
+  // Support Aurelia `.aux` <script setup> top-level `get foo()` / `set foo(v)` accessors,
+  // which setup.ts lowers onto the generated component class.
+  const accessorPattern = /(?:^|\r?\n)([ \t]*(?:get|set)[ \t]+([a-zA-Z_$][a-zA-Z0-9_$]*)\s*\()/g;
+  for (const match of setupContent.matchAll(accessorPattern)) {
+    const fullPrefix = match[0];
+    const leadNewline = fullPrefix.startsWith('\r\n') ? 2 : fullPrefix.startsWith('\n') ? 1 : 0;
+    const declStart = (match.index ?? 0) + leadNewline;
+    const singleWrapPrefix = 'class __SetupShim { ';
+    const wrappedFile = ts.createSourceFile(
+      'setup-accessor.ts',
+      `${singleWrapPrefix}${setupContent.slice(declStart)}\n}`,
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TS
+    );
+    const cls = wrappedFile.statements.find(ts.isClassDeclaration);
+    const firstMember = cls?.members[0];
+    if (
+      firstMember &&
+      (ts.isGetAccessorDeclaration(firstMember) || ts.isSetAccessorDeclaration(firstMember)) &&
+      firstMember.name
+    ) {
+      const name = firstMember.name.getText(wrappedFile);
+      if (!name || members.has(name)) continue;
+      const memberOffsetInSetup = declStart + (firstMember.name.getStart(wrappedFile) - singleWrapPrefix.length);
+      if (memberOffsetInSetup < 0 || memberOffsetInSetup >= setupContent.length) continue;
+      const { line, character } = ts.getLineAndCharacterOfPosition(sourceFile, memberOffsetInSetup);
+      members.set(name, {
+        name,
+        kind: 'property',
+        typeString: firstMember.type ? firstMember.type.getText(wrappedFile) : 'unknown',
+        isBindable: false,
+        offset: startOffset + memberOffsetInSetup,
+        length: firstMember.name.getWidth(wrappedFile),
+        line,
+        column: character,
+      });
+    }
+  }
+
   return {
     className: 'SetupComponent',
     members,

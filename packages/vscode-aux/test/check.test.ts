@@ -105,6 +105,26 @@ export const loader = () => ({ serverName: 'Aurelia' satisfies string });
     expect(serverOnlyInvalid.diagnostics[0]?.message).toContain('typoName');
   });
 
+  it('recognizes top-level getters and keyword prop names like defineProps(["for"]) in <script setup>', () => {
+    const setupGetterAndKeywordProp = checkAuxDocument(
+      `
+<template>
+  <label for.bind="for" class.bind="classes">\${tone}</label>
+</template>
+<script setup lang="ts">
+defineProps(['for']);
+let tone = 'info';
+get classes(): string {
+  return \`tone-\${this.tone}\`;
+}
+</script>
+`,
+      'LabelAlert.aux',
+    );
+    expect(setupGetterAndKeywordProp.errorCount).toBe(0);
+    expect(setupGetterAndKeywordProp.warningCount).toBe(0);
+  });
+
   it('checks multiple .aux files and directories via checkAuxFiles and formats a report', async () => {
     const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'aux-check-test-'));
     try {

@@ -28,13 +28,23 @@ Direktori ini menyimpan hasil audit terstruktur untuk menyelaraskan ekosistem pa
 
 ## Status Implementasi
 
-Tahap 1 dan 2 dari roadmap di [`06-internal-packages-deep-audit-and-rfc.md`](./06-internal-packages-deep-audit-and-rfc.md) sudah di-commit dan di-push ke fork masing-masing. Enam perbaikan fondasi, RFC-01 sampai RFC-05, dan test-nya masuk dalam perubahan tersebut. Gate `build:packages`, `typecheck` (14/14), `lint`, dan `test` (294 pass, 1783 assertions) lolos.
+Tahap 1 dan 2 dari roadmap di [`06-internal-packages-deep-audit-and-rfc.md`](./06-internal-packages-deep-audit-and-rfc.md) sudah di-commit dan di-push ke fork masing-masing. Enam perbaikan fondasi, RFC-01 sampai RFC-05, dan test-nya masuk dalam perubahan tersebut. Gate `build:packages`, `typecheck` (14/14), `lint`, `test` (335 pass, 2045 assertions), `aux-check` (25 file `.aux` clean), serta Playwright E2E (49/49) lolos.
+
+Dari daftar inovasi SvelteKit yang dinilai layak di [`03`](./03-sveltekit-dependency-analysis.md) dan [`04`](./04-synthesis-roadmap.md), semua yang cocok dengan identitas Aurelia + Hono kini sudah berada di kode dan terverifikasi dalam commit integrasi `9286983`:
+
+- `aureliaStream()` dan `subscribeLive()` di `@hono/aurelia` sebagai alternatif Web-Standards untuk `query.live`, lengkap dengan heartbeat dan cleanup `AbortSignal`.
+- History snapshot per entri `history.state` + `sessionStorage`, dengan hook opsional pada komponen.
+- `defineEnv()` dengan skema publik/privat untuk `c.env` (Workers) maupun `process.env` (Bun/Node), tanpa import `node:*`.
+- Deferred promise di payload hidrasi `@aureliajs/ssr` (`8685549`) dan penulisan chunk belakangan dengan parser sisi client.
+- `aux-check` dan inferensi tipe `loader` dari `<script server>` di `vscode-aux`, serta asset URL rewriting di `<template>` (`cb262db`).
+
+Yang sengaja tidak dibawa tetap tidak ada: routing `+page`, stub `*.remote.ts`, `devalue.uneval`, codegen `$types` global, dan `@vercel/nft`.
 
 Draf A dan B di [`05`](./05-deep-audit-and-rfc-drafts.md) sudah dipublikasikan ke `aurelia/aurelia`. Sesuai [`07`](./07-upstream-signal-map.md), tidak ada aksi upstream lanjutan: Draf C ditahan, `#2588` tidak diedit, dan tidak ada PR yang memakai audit ini sebagai pembenaran.
 
 Satu kandidat bug kecil di luar batch audit maintainer, `#2586` tentang literal angka eksponen, sudah diperbaiki di branch `fix/exponent-number-literals` pada fork `sandikodev/aurelia` (`2f6df6ccd`) lengkap dengan test parser dan test render DOM. Branch sudah di-push, belum ada PR.
 
-Commit peta sinyal `1797751` masih lokal di superproject.
+Commit peta sinyal `1797751` sudah ikut ter-push. Integrasi SvelteKit-parity dan verifikasi akhirnya ada di `9286983`, bukan di branch fork `aurelia/aurelia`.
 
 ---
 

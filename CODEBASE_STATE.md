@@ -1,7 +1,7 @@
 # Codebase State
 
 > **Last Verified**: 2026-11-28 (verified against running code & automated test runners)  
-> **Quality Gate**: ✅ 294 Tests Passing (100% Green, 1783 Assertions) • 14 Workspaces Typecheck Clean (0 Errors)
+> **Quality Gate**: ✅ 335 Tests Passing (100% Green, 2045 Assertions) • 49 Playwright E2E Passing • 14 Workspaces Typecheck Clean (0 Errors)
 
 ## Structure
 

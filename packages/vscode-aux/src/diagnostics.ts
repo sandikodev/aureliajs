@@ -214,6 +214,10 @@ function validateGeneralExpression(
   scopedVariables: Set<string>,
   diagnostics: RawAuxDiagnostic[],
 ): void {
+  if (isKnownIdentifier(expr, script, scopedVariables) || GLOBAL_IDENTIFIERS.has(expr)) {
+    return;
+  }
+
   try {
     const prefix = 'const _ = (';
     const sourceFile = ts.createSourceFile(
@@ -237,7 +241,7 @@ function validateGeneralExpression(
         }
 
         const id = node.text;
-        if (id === '_') return;
+        if (!id || id === '_') return;
 
         if (!GLOBAL_IDENTIFIERS.has(id) && !isKnownIdentifier(id, script, scopedVariables)) {
           const nodeStartInExpr = node.getStart(sourceFile) - prefix.length;

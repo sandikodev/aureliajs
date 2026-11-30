@@ -20,6 +20,7 @@ Thumbs.db
 .idea/
 
 # Agent tooling that lives in the repo but is not part of the project.
+.understand-anything/
 .agents/*
 !.agents/skills/
 .agents/skills/*
